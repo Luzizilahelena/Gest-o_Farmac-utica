@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/MainFrame.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/MedicamentoPanel.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/ConfiguracaoPanel.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/model/Funcionario.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/FuncionarioDialog.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/FuncionarioPanel.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/MainFrameFuncionario.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/LoginFrame.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/VendaPanelFuncionario.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/MedicamentoPanelFuncionario.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/MedicamentoDialog.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/model/Medicamento.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/VendaPanel.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/repository/MedicamentoRepository.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/model/Venda.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/model/ItemVenda.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/repository/VendaRepository.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/RelatorioPanel.java</file>
+            <file>file:/C:/Users/LENOVO/Documents/GestãoFarm/src/farmacia/view/ManualUsuarioFrame.java</file>
+        </group>
+    </open-files>
+</project-private>

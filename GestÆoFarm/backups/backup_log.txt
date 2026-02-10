@@ -1,0 +1,10 @@
+Backup realizado em: 2026-02-08 12:12:56
+Arquivo: backup_farmacia_20260208_121255.zip
+Tamanho: 300 bytes
+Usuário: LENOVO
+---
+Backup realizado em: 2026-02-08 12:12:58
+Arquivo: backup_farmacia_20260208_121257.zip
+Tamanho: 300 bytes
+Usuário: LENOVO
+---
