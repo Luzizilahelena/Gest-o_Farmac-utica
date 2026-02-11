@@ -161,7 +161,7 @@ public class ConfiguracaoPanel extends JPanel {
     private void fecharAbaConfiguracoes() {
         // Voltar para a aba de medicamentos (primeira aba)
         if (mainFrame != null) {
-            mainFrame.getTabbedPane().setSelectedIndex(0);
+//            mainFrame.getTabbedPane().setSelectedIndex(0);
         }
     }
     

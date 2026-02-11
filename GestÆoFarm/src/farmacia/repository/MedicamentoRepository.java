@@ -1,154 +1,203 @@
 package farmacia.repository;
 
 import farmacia.model.Medicamento;
-import java.time.LocalDate;
-import java.util.*;
-import java.util.stream.Collectors;
+import farmacia.util.JPAUtil;
+import javax.persistence.EntityManager;
+import javax.persistence.TypedQuery;
+import java.util.List;
+import java.util.ArrayList;
 
 public class MedicamentoRepository {
-    private List<Medicamento> medicamentos;
-    private int proximoId;
-    
+
     public MedicamentoRepository() {
-        this.medicamentos = new ArrayList<>();
-        this.proximoId = 1;
-        
+        // No longer need to initialize a List or proximoId. 
+        // Postgres handles IDs via @GeneratedValue.
     }
-    
- 
-     
-    // CRUD Operations
+
+    // --- CRUD Operations ---
+
     public void adicionar(Medicamento medicamento) {
-        medicamento.setId(proximoId++);
-        medicamentos.add(medicamento);
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.persist(medicamento);
+            em.getTransaction().commit();
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
     }
-    
+
     public List<Medicamento> listarTodos() {
-        return new ArrayList<>(medicamentos);
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            return em.createQuery("SELECT m FROM Medicamento m", Medicamento.class).getResultList();
+        } finally {
+            em.close();
+        }
     }
-    
+
     public Medicamento buscarPorId(int id) {
-        for (Medicamento med : medicamentos) {
-            if (med.getId() == id) {
-                return med;
-            }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            return em.find(Medicamento.class, id);
+        } finally {
+            em.close();
         }
-        return null;
     }
-    
+
     public boolean atualizar(Medicamento medicamentoAtualizado) {
-        for (int i = 0; i < medicamentos.size(); i++) {
-            if (medicamentos.get(i).getId() == medicamentoAtualizado.getId()) {
-                medicamentos.set(i, medicamentoAtualizado);
-                return true;
-            }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.merge(medicamentoAtualizado);
+            em.getTransaction().commit();
+            return true;
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            return false;
+        } finally {
+            em.close();
         }
-        return false;
     }
-    
+
     public boolean remover(int id) {
-        for (int i = 0; i < medicamentos.size(); i++) {
-            if (medicamentos.get(i).getId() == id) {
-                medicamentos.remove(i);
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            em.getTransaction().begin();
+            Medicamento m = em.find(Medicamento.class, id);
+            if (m != null) {
+                em.remove(m);
+                em.getTransaction().commit();
                 return true;
             }
+            return false;
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            return false;
+        } finally {
+            em.close();
         }
-        return false;
     }
-    
-    // Buscas
+
+    // --- Buscas ---
+
     public List<Medicamento> buscarPorNome(String nome) {
-        List<Medicamento> resultado = new ArrayList<>();
-        String nomeLower = nome.toLowerCase();
-        
-        for (Medicamento med : medicamentos) {
-            if (med.getNome().toLowerCase().contains(nomeLower)) {
-                resultado.add(med);
-            }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            String jpql = "SELECT m FROM Medicamento m WHERE LOWER(m.nome) LIKE LOWER(:nome)";
+            return em.createQuery(jpql, Medicamento.class)
+                     .setParameter("nome", "%" + nome + "%")
+                     .getResultList();
+        } finally {
+            em.close();
         }
-        return resultado;
     }
-    
+
     public List<Medicamento> buscarPorCategoria(String categoria) {
-        List<Medicamento> resultado = new ArrayList<>();
-        String categoriaLower = categoria.toLowerCase();
-        
-        for (Medicamento med : medicamentos) {
-            if (med.getCategoria().toLowerCase().equals(categoriaLower)) {
-                resultado.add(med);
-            }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            String jpql = "SELECT m FROM Medicamento m WHERE LOWER(m.categoria) = LOWER(:cat)";
+            return em.createQuery(jpql, Medicamento.class)
+                     .setParameter("cat", categoria)
+                     .getResultList();
+        } finally {
+            em.close();
         }
-        return resultado;
     }
-    
+
     public List<String> getCategorias() {
-        List<String> categorias = new ArrayList<>();
-        for (Medicamento med : medicamentos) {
-            String categoria = med.getCategoria();
-            if (!categorias.contains(categoria)) {
-                categorias.add(categoria);
-            }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            return em.createQuery("SELECT DISTINCT m.categoria FROM Medicamento m", String.class)
+                     .getResultList();
+        } finally {
+            em.close();
         }
-        return categorias;
     }
-    
-    // Estatísticas
+
+    // --- Estatísticas ---
+
     public int getTotalMedicamentos() {
-        return medicamentos.size();
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            Long count = em.createQuery("SELECT COUNT(m) FROM Medicamento m", Long.class).getSingleResult();
+            return count.intValue();
+        } finally {
+            em.close();
+        }
     }
-    
+
     public double getValorTotalEstoque() {
-        double total = 0;
-        for (Medicamento med : medicamentos) {
-            total += med.getPreco() * med.getQuantidade();
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            Double total = em.createQuery("SELECT SUM(m.preco * m.quantidade) FROM Medicamento m", Double.class)
+                             .getSingleResult();
+            return total != null ? total : 0.0;
+        } finally {
+            em.close();
         }
-        return total;
     }
-    
+
     public int getTotalUnidades() {
-        int total = 0;
-        for (Medicamento med : medicamentos) {
-            total += med.getQuantidade();
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            Long total = em.createQuery("SELECT SUM(m.quantidade) FROM Medicamento m", Long.class)
+                           .getSingleResult();
+            return total != null ? total.intValue() : 0;
+        } finally {
+            em.close();
         }
-        return total;
     }
-    
+
     public List<Medicamento> getMaisVendidos() {
-        // Ordenar por total vendido (decrescente)
-        List<Medicamento> copia = new ArrayList<>(medicamentos);
-        copia.sort((m1, m2) -> Integer.compare(m2.getTotalVendido(), m1.getTotalVendido()));
-        
-        // Retornar no máximo 10
-        return copia.subList(0, Math.min(copia.size(), 10));
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            return em.createQuery("SELECT m FROM Medicamento m ORDER BY m.totalVendido DESC", Medicamento.class)
+                     .setMaxResults(10)
+                     .getResultList();
+        } finally {
+            em.close();
+        }
     }
-    
+
     public int getEstoqueBaixo() {
-        int limite = 10;
-        int count = 0;
-        for (Medicamento med : medicamentos) {
-            if (med.getQuantidade() <= limite) {
-                count++;
-            }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            Long count = em.createQuery("SELECT COUNT(m) FROM Medicamento m WHERE m.quantidade <= 10", Long.class)
+                           .getSingleResult();
+            return count.intValue();
+        } finally {
+            em.close();
         }
-        return count;
     }
-    
+
     public List<Medicamento> getMedicamentosEstoqueBaixo() {
-        int limite = 10;
-        List<Medicamento> resultado = new ArrayList<>();
-        
-        for (Medicamento med : medicamentos) {
-            if (med.getQuantidade() <= limite) {
-                resultado.add(med);
-            }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            return em.createQuery("SELECT m FROM Medicamento m WHERE m.quantidade <= 10", Medicamento.class)
+                     .getResultList();
+        } finally {
+            em.close();
         }
-        return resultado;
     }
-    
+
     public void registrarVenda(int medicamentoId, int quantidade) {
-        Medicamento medicamento = buscarPorId(medicamentoId);
-        if (medicamento != null) {
-            medicamento.adicionarVenda(quantidade);
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            em.getTransaction().begin();
+            Medicamento m = em.find(Medicamento.class, medicamentoId);
+            if (m != null) {
+                m.adicionarVenda(quantidade); // Updates the object
+                em.merge(m); // Syncs with DB
+                em.getTransaction().commit();
+            }
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+        } finally {
+            em.close();
         }
     }
 }

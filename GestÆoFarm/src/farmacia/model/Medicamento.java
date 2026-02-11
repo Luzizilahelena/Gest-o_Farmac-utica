@@ -1,25 +1,49 @@
 package farmacia.model;
 
+import javax.persistence.*; // Importante: use javax.persistence.*
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-public class Medicamento {
-    private int id;
+@Entity
+@Table(name = "medicamentos")
+public class Medicamento implements Serializable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id; // Mudado para Integer para suportar IDs nulos
+
+    @Column(nullable = false)
     private String nome;
+    
     private String fabricante;
+    
+    @Column(name = "principio_ativo")
     private String principioAtivo;
+    
     private double preco;
-    private double custo;  // NOVO CAMPO
+    private double custo;
     private int quantidade;
     private String categoria;
-    private boolean receitaObrigatoria;
-    private LocalDate dataValidade;
-    private String lote;
-    private int totalVendido;
-    private LocalDate dataCadastro;  // NOVO CAMPO
-    private String codigoBarras;     // NOVO CAMPO (opcional)
     
-    // Construtor padrão
+    @Column(name = "receita_obrigatoria")
+    private boolean receitaObrigatoria;
+    
+    @Column(name = "data_validade")
+    private LocalDate dataValidade;
+    
+    private String lote;
+    
+    @Column(name = "total_vendido")
+    private int totalVendido;
+    
+    @Column(name = "data_cadastro")
+    private LocalDate dataCadastro;
+    
+    @Column(name = "codigo_barras")
+    private String codigoBarras;
+
+    // CONSTRUTOR PADRÃO (Obrigatório para o JPA)
     public Medicamento() {
         this.totalVendido = 0;
         this.dataCadastro = LocalDate.now();

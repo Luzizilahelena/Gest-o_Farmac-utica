@@ -4,6 +4,13 @@ import farmacia.view.LoginFrame;
 
 public class Main {
     public static void main(String[] args) {
+        // 1. Initialize JPA early (optional, but catches DB errors at startup)
+        try {
+            farmacia.util.JPAUtil.getEntityManagerFactory();
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(null, "Error connecting to Database: " + e.getMessage());
+        }
+        
         // Configurar look and feel
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {

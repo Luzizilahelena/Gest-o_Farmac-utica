@@ -329,7 +329,7 @@ public class MainFrameFuncionario extends JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (tabbedPane.getSelectedIndex() == 1) {
-                    vendaPanel.novaVenda();
+  //                  vendaPanel.novaVenda();
                 }
             }
         });
@@ -341,7 +341,7 @@ public class MainFrameFuncionario extends JFrame {
                 if (tabbedPane.getSelectedIndex() == 0) {
                     medicamentoPanel.atualizarTabela();
                 } else if (tabbedPane.getSelectedIndex() == 1) {
-                    vendaPanel.atualizarListaMedicamentos();
+//                    vendaPanel.atualizarListaMedicamentos();
                 }
             }
         });
